@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>HH Sales Pipeline (mock-up)</title>
+<style>
+:root{
+  --green:#2f4a2c; --green2:#4a6b3f; --moss:#e6eedd; --wood:#8a5a32; --wood2:#c79a6a; --cream:#f7f2e8; --card:#fffdf8;
+  --ink:#2a2620; --muted:#6d655a; --line:#e2d9c7; --warn:#b4442a; --warnbg:#fbe9e3; --amber:#c58a1a; --amberbg:#fbeccb;
+  --brenden:#3f6b8a; --deb:#a8552f;
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--cream)}
+a{color:var(--green2)}
+button{font:inherit}
+.banner{background:#f2c94c;color:#3b2f00;text-align:center;font-weight:700;padding:8px 12px;font-size:14px;letter-spacing:.2px;position:sticky;top:0;z-index:40;border-bottom:2px solid #d9a91b}
+header.hero{background:linear-gradient(135deg,var(--green),#3d5a35 60%,var(--wood));color:#fff;padding:20px 14px 16px}
+.wrap{max-width:1600px;margin:0 auto}
+.hero h1{margin:0;font-size:26px;letter-spacing:.2px}
+.hero .sub{opacity:.9;margin-top:2px}
+.hero .date{margin-top:8px;font-size:17px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px;max-width:1100px}
+.stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:28px;font-weight:800;line-height:1}
+.stat .l{font-size:12.5px;opacity:.92;margin-top:4px}
+.stat.alert .n{color:#ffd2c4}
+main{padding:12px 8px 30px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 4px 10px}
+.seg{display:inline-flex;border:1px solid var(--green2);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--green);padding:7px 14px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--green);color:#fff}
+.bar .sp{flex:1}
+.btn{border:1px solid var(--green2);background:#fff;color:var(--green);border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--green);color:#fff}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.tip{color:var(--muted);font-size:13px}
+/* nudge strip */
+.nudge{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:12px;margin:0 4px 12px;overflow:hidden}
+.nudge h2{margin:0;padding:9px 12px;font-size:15px;color:var(--warn);background:var(--warnbg);display:flex;gap:8px;align-items:center}
+.nudge h2 .ct{background:var(--warn);color:#fff;border-radius:999px;padding:0 9px;font-size:12.5px}
+.nlist{display:flex;gap:8px;padding:10px 12px;overflow-x:auto}
+.nitem{flex:0 0 auto;min-width:210px;max-width:270px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;cursor:pointer;text-align:left}
+.nitem:hover{border-color:var(--wood2)}
+.nitem b{display:block;font-size:13.5px}
+.nitem span{font-size:12.5px;color:var(--muted)}
+.nempty{padding:10px 12px;color:var(--muted);font-style:italic}
+/* board */
+.board{display:flex;gap:6px;overflow-x:auto;padding:0 4px 10px;scroll-snap-type:x proximity;align-items:flex-start}
+.col{flex:1 1 0;min-width:170px;background:#efe8d8;border:1px solid var(--line);border-radius:12px;scroll-snap-align:start;display:flex;flex-direction:column;min-height:300px}
+.col.over{outline:3px dashed var(--green2);background:var(--moss)}
+.colhead{padding:8px 9px 7px;border-bottom:1px solid var(--line);border-radius:12px 12px 0 0;color:#fff}
+.colhead .t{font-weight:800;font-size:13.5px;line-height:1.2;display:flex;gap:6px;align-items:flex-start}
+.colhead .num{background:rgba(255,255,255,.25);border-radius:50%;width:20px;height:20px;flex:0 0 20px;display:grid;place-items:center;font-size:11.5px}
+.colhead .m{margin-top:5px;font-size:12.5px;opacity:.95;display:flex;justify-content:space-between;gap:6px}
+.colhead .th{font-size:11px;opacity:.85;margin-top:2px}
+.cards{padding:6px;display:flex;flex-direction:column;gap:6px;flex:1}
+.k{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--rep,#999);border-radius:9px;padding:7px 8px;font-size:12.5px;cursor:pointer;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.k:hover{border-color:var(--wood2);border-left-color:var(--rep)}
+.k.dragging{opacity:.45}
+.k.stalled{background:#fffaf5}
+.k .top{display:flex;justify-content:space-between;gap:4px;align-items:baseline}
+.k .cust{font-weight:800;font-size:14px}
+.k .job{font-weight:800;color:var(--green);font-size:12.5px}
+.k .meta{color:var(--muted);margin-top:1px}
+.k .val{font-weight:700;color:var(--ink)}
+.k .ex{margin-top:4px;padding:3px 6px;background:var(--moss);border-radius:6px;color:var(--green);font-weight:600}
+.k .ex.soft{background:var(--amberbg);color:#7a5400}
+.k .next{margin-top:4px;color:var(--ink)}
+.k .foot{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:6px;flex-wrap:wrap}
+.rep{display:inline-block;border-radius:999px;padding:0 8px;color:#fff;font-weight:700;font-size:11.5px;background:var(--rep)}
+.days{font-size:11.5px;color:var(--muted);font-weight:600}
+.flag{display:inline-block;background:var(--warn);color:#fff;border-radius:999px;padding:0 7px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;margin-left:4px}
+.mv{border:1px solid var(--green2);background:#fff;color:var(--green);border-radius:6px;padding:1px 8px;font-weight:700;font-size:12px;cursor:pointer}
+.mv:hover{background:var(--green);color:#fff}
+.jump{display:none;gap:6px;overflow-x:auto;padding:6px 4px 8px;position:sticky;top:37px;z-index:30;background:var(--cream)}
+.jump a{flex:0 0 auto;text-decoration:none;color:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
+.colempty{color:var(--muted);font-style:italic;font-size:12.5px;padding:8px 4px;text-align:center}
+/* detail panel */
+.scrim{position:fixed;inset:0;background:rgba(30,25,15,.45);z-index:50;display:none}
+.scrim.on{display:block}
+.panel{position:fixed;top:0;right:0;bottom:0;width:480px;max-width:100%;background:var(--cream);z-index:60;transform:translateX(105%);transition:transform .2s;overflow-y:auto;box-shadow:-6px 0 24px rgba(0,0,0,.25)}
+.panel.on{transform:none}
+.phead{background:linear-gradient(135deg,var(--green),var(--wood));color:#fff;padding:14px 14px 12px;position:sticky;top:0;z-index:2}
+.phead .x{position:absolute;right:10px;top:10px;border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:8px;font-size:20px;line-height:1;width:34px;height:34px;cursor:pointer}
+.phead h3{margin:0;font-size:20px;padding-right:40px}
+.phead .s{opacity:.92;font-size:13.5px;margin-top:2px}
+.pbody{padding:12px 14px 26px}
+.psec{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.psec h4{margin:0;padding:8px 12px;font-size:13.5px;background:#f1eadb;color:var(--wood);text-transform:uppercase;letter-spacing:.4px}
+.chk{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:9px 12px;border-top:1px solid #f0e8d8;align-items:start}
+.chk:first-of-type{border-top:0}
+.ico{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:#e3ddd0;color:#8a8070}
+.chk.done .ico{background:var(--green2);color:#fff}
+.chk.cur .ico{background:var(--amber);color:#fff}
+.chk .lbl{font-weight:700}
+.chk .lbl small{font-weight:400;color:var(--muted);margin-left:4px}
+.fld{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:5px}
+.fld label{font-size:12.5px;color:var(--muted);min-width:70px}
+.fld input,.fld select,.fld textarea,.psec textarea{font:inherit;font-size:14px;padding:5px 8px;border-radius:7px;border:1px solid var(--wood2);background:#fff;max-width:100%}
+.fld input[disabled],.fld select[disabled]{background:#eee8d9;color:#6d655a;border-color:var(--line)}
+.psec textarea{width:calc(100% - 24px);margin:10px 12px;min-height:76px;display:block}
+.tg{display:inline-flex;border:1px solid var(--green2);border-radius:999px;overflow:hidden}
+.tg button{border:0;background:#fff;color:var(--green);padding:4px 11px;font-weight:600;cursor:pointer;font-size:13px}
+.tg button.on{background:var(--green);color:#fff}
+.tg.sf button.on.soft{background:var(--amber)}
+.calnote{margin:8px 12px 12px;padding:8px 10px;background:var(--moss);border:1px solid #cfdcc0;border-radius:9px;font-size:13px;color:var(--green)}
+.calnote.off{background:#f1eadb;border-color:var(--line);color:var(--muted)}
+.calact{display:flex;gap:8px;flex-wrap:wrap;padding:0 12px 12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 14px;border-radius:10px;z-index:90;max-width:90%;font-size:13.5px;display:none}
+.toast.on{display:block}
+/* move sheet */
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--cream);z-index:80;border-radius:16px 16px 0 0;padding:12px 14px 18px;box-shadow:0 -6px 24px rgba(0,0,0,.3);display:none;max-width:520px;margin:0 auto}
+.sheet.on{display:block}
+.sheet h4{margin:0 0 8px;font-size:15px}
+.sheet button.opt{display:flex;width:100%;text-align:left;gap:8px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 11px;margin-bottom:5px;cursor:pointer;font-weight:600}
+.sheet button.opt.here{background:var(--moss);color:var(--green)}
+.sheet button.opt .n{background:var(--green);color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:12px}
+.sheet .cancel{width:100%;margin-top:4px}
+footer{background:var(--green);color:#e8efdf;padding:20px 14px;text-align:center;font-size:13.5px}
+footer .note{font-weight:600;color:#fff;margin-bottom:6px}
+@media(max-width:760px){
+  .hero h1{font-size:22px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat .n{font-size:24px}
+  .board{padding-bottom:14px}
+  .board{flex-direction:column;overflow:visible}
+  .col{flex:0 0 auto;width:100%;min-width:0;min-height:0;scroll-margin-top:92px}
+  .jump{display:flex}
+  .k{font-size:13.5px}
+  .k .cust{font-size:15px}
+  .mv{padding:5px 14px;font-size:13.5px}
+  .btn.sm{padding:6px 12px}
+  .nitem{min-width:240px}
+  .panel{width:100%}
+  .tip.desk{display:none}
+}
+</style>
+</head>
+<body>
+<div class="banner">Mock-up with example data</div>
+<header class="hero"><div class="wrap">
+  <h1>HH Sales Pipeline</h1>
+  <div class="sub">Harvest Homes, Delanson NY. Every build, from strong lead to delivery, in one board for Brenden and Deb.</div>
+  <div class="date" id="today"></div>
+  <div class="stats" id="stats"></div>
+</div></header>
+<main class="wrap">
+  <div class="bar">
+    <div class="seg" id="seg"><button data-v="all" class="on">All</button><button data-v="Brenden">Brenden</button><button data-v="Deb">Deb</button></div>
+    <span class="tip desk">Drag a card to another column, or tap Move. Click a card for its checklist.</span>
+    <span class="tip mob" id="mobtip"></span>
+    <span class="sp"></span>
+    <a class="btn" href="https://lifetimeemployees.com/app/hh-hub-mockup/" style="text-decoration:none">HH Production Hub</a>
+    <button class="btn" id="reset">Reset example data</button>
+  </div>
+  <div class="nudge" id="nudge"></div>
+  <div class="jump" id="jump"></div>
+  <div class="board" id="board"></div>
+</main>
+<footer>
+  <div class="note">Dates for foundation and delivery come from the HH Production and HH Delivery Google Calendars. Nothing is typed twice.</div>
+  <div>&copy; Live.2.100, Inc.</div>
+</footer>
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" aria-label="Job detail"></aside>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="hhsp_mockup_v1";
+var COLS=[
+ {id:0,name:"Strong Lead",color:"#5b7080",th:21},
+ {id:1,name:"Deposit Expected",color:"#b88a2c",th:14},
+ {id:2,name:"Plans",color:"#7a5c8a",th:21},
+ {id:3,name:"Deposit Received",color:"#3f6b3a",th:10},
+ {id:4,name:"Building Permit Number",color:"#8a5a32",th:30},
+ {id:5,name:"Foundation Status",color:"#4a6b3f",th:21},
+ {id:6,name:"Delivery Status",color:"#a8552f",th:14}
+];
+var REPCOL={Brenden:"#3f6b8a",Deb:"#a8552f"};
+var PLANST=["Not started","Drafting","Sent to customer","Revisions","Approved"];
+var FOUNDST=["Not scheduled","Excavation scheduled","Footers poured","Walls poured","Inspected and backfilled"];
+var MS=86400000;
+function dayOff(n){var d=new Date();d.setHours(12,0,0,0);return new Date(d.getTime()+n*MS);}
+function iso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function isoOff(n){return iso(dayOff(n));}
+function fmt(s){if(!s)return "";var p=s.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]);return d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});}
+function daysTo(s){var p=s.split("-");var d=new Date(+p[0],+p[1]-1,+p[2],12);return Math.round((d-dayOff(0))/MS);}
+function money(n){return "$"+Math.round(n).toLocaleString("en-US");}
+function mshort(n){return n>=1e6?"$"+(n/1e6).toFixed(2).replace(/0$/,"")+"M":"$"+Math.round(n/1000)+"K";}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+function seed(){
+ function c(id,cust,job,rep,model,val,col,days,next,o){var x={id:id,cust:cust,job:job,rep:rep,model:model,val:val,col:col,days:days,next:next,
+   depAmt:0,depExp:"",depRecv:"",plansBy:"Undecided",planStatus:"Not started",permit:"",foundStatus:"Not scheduled",foundDate:"",delDate:"",delType:"Soft",notes:""};
+   for(var k in o)x[k]=o[k];
+   if(x.depRecv&&!x.depExp){var q=x.depRecv.split("-");x.depExp=iso(new Date(+q[0],+q[1]-1,+q[2]-6,12));}
+   return x;}
+ return [
+  c(1,"Alder","J4950","Brenden","Ranch, 1,600 sf",285000,0,6,"Send follow-up and rough price",{notes:"Met at the lot. Wants a covered porch. Financing pre-approved."}),
+  c(2,"Brookes","J4951","Deb","Cape, 1,920 sf",342000,0,3,"Call back after their bank meeting",{notes:"Bank meeting Thursday."}),
+  c(3,"Calloway","J4952","Brenden","Two-story, 2,400 sf",410000,0,23,"Book a second walk of the lot",{notes:"Went quiet after the first quote."}),
+  c(4,"Dunmore","J4953","Deb","Modular ranch, 1,400 sf",265000,1,5,"Confirm deposit check pickup",{depAmt:15000,depExp:isoOff(2),plansBy:"HH Scott",planStatus:"Not started"}),
+  c(5,"Ellery","J4954","Brenden","Cape, 2,100 sf",368000,1,17,"Nudge: deposit is past the expected date",{depAmt:20000,depExp:isoOff(-6),plansBy:"Architect",notes:"Said the check was coming last week."}),
+  c(6,"Fairbanks","J4955","Deb","Raised ranch, 1,750 sf",298000,2,9,"Review first draft with customer",{depAmt:15000,depExp:isoOff(-12),plansBy:"Architect",planStatus:"Drafting"}),
+  c(7,"Garrity","J4956","Brenden","Ranch, 1,500 sf",276000,2,4,"Wait for customer sign-off on plans",{depAmt:15000,depExp:isoOff(-8),plansBy:"HH Scott",planStatus:"Sent to customer"}),
+  c(8,"Holloway","J4957","Deb","Two-story, 2,600 sf",455000,3,8,"Submit building permit application",{depAmt:25000,depExp:isoOff(-20),depRecv:isoOff(-8),plansBy:"Architect",planStatus:"Approved"}),
+  c(9,"Ingram","J4958","Brenden","Cape, 1,850 sf",331000,3,12,"Waiting on septic design for permit",{depAmt:20000,depExp:isoOff(-25),depRecv:isoOff(-12),plansBy:"HH Scott",planStatus:"Approved",notes:"Septic designer has not returned the layout."}),
+  c(10,"Jessup","J4959","Deb","Ranch, 1,680 sf",313000,4,11,"Schedule foundation with production",{depAmt:20000,depRecv:isoOff(-40),plansBy:"HH Scott",planStatus:"Approved",permit:"BP-2026-0388"}),
+  c(11,"Kendall","J4960","Brenden","Cape, 2,000 sf",352000,4,18,"Permit pending: check with the town office",{depAmt:20000,depRecv:isoOff(-33),plansBy:"Architect",planStatus:"Approved",permit:""}),
+  c(12,"Lockhart","J4961","Brenden","Two-story, 2,300 sf",398000,5,6,"Confirm walls pour date with production",{depAmt:25000,depRecv:isoOff(-62),plansBy:"Architect",planStatus:"Approved",permit:"BP-2026-0361",foundStatus:"Footers poured",foundDate:isoOff(5)}),
+  c(13,"Maddox","J4962","Deb","Modular ranch, 1,500 sf",279000,5,3,"Tell customer excavation is booked",{depAmt:15000,depRecv:isoOff(-55),plansBy:"HH Scott",planStatus:"Approved",permit:"BP-2026-0352",foundStatus:"Excavation scheduled",foundDate:isoOff(9)}),
+  c(14,"Norwood","J4963","Brenden","Ranch, 1,640 sf",301000,6,5,"Firm up the delivery date with the crane crew",{depAmt:20000,depRecv:isoOff(-90),plansBy:"HH Scott",planStatus:"Approved",permit:"BP-2026-0319",foundStatus:"Inspected and backfilled",foundDate:isoOff(-14),delDate:isoOff(13),delType:"Soft"}),
+  c(15,"Oakes","J4964","Deb","Cape, 1,900 sf",352000,6,2,"Send delivery-day checklist to customer",{depAmt:20000,depRecv:isoOff(-104),plansBy:"Architect",planStatus:"Approved",permit:"BP-2026-0297",foundStatus:"Inspected and backfilled",foundDate:isoOff(-20),delDate:isoOff(27),delType:"Firm"}),
+  c(16,"Pruitt","J4965","Deb","Raised ranch, 1,800 sf",318000,0,24,"Email floor plan options",{notes:"Likes the 1,800 sf plan, wants a bigger kitchen."})
+ ];
+}
+var S;
+function load(){try{var j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.cards&&j.cards.length)return j;}catch(e){}return {cards:seed(),filter:"all"};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+S=load();
+
+function stalled(k){return k.days>COLS[k.col].th;}
+function nudges(){
+ var out=[];
+ S.cards.forEach(function(k){
+  if(S.filter!=="all"&&k.rep!==S.filter)return;
+  if(stalled(k))out.push({k:k,why:"Stalled: "+k.days+" days in "+COLS[k.col].name+" (limit "+COLS[k.col].th+")"});
+  else if(k.col===1&&k.depExp&&daysTo(k.depExp)<0)out.push({k:k,why:"Deposit "+(-daysTo(k.depExp))+" days past expected"});
+  else if(k.col===6&&k.delType==="Soft"&&k.delDate&&daysTo(k.delDate)<=14)out.push({k:k,why:"Soft delivery in "+daysTo(k.delDate)+" days, needs to be firmed up"});
+  else if(k.col===2&&k.planStatus==="Sent to customer"&&k.days>=3)out.push({k:k,why:"Plans with customer "+k.days+" days, check in"});
+ });
+ return out;
+}
+function visible(){return S.cards.filter(function(k){return S.filter==="all"||k.rep===S.filter;});}
+
+function cardHtml(k){
+ var x="";
+ if(k.col===2)x='<div class="ex">Plans: '+(k.plansBy==="Undecided"?"not decided":esc(k.plansBy))+' ('+esc(k.planStatus)+')</div>';
+ else if(k.col===3)x='<div class="ex">Deposit in '+(k.depRecv?fmt(k.depRecv):"")+' ('+esc(k.plansBy==="Undecided"?"plans TBD":k.plansBy)+')</div>';
+ else if(k.col===4)x='<div class="ex'+(k.permit?"":" soft")+'">Permit #: '+(k.permit?esc(k.permit):"not issued yet")+'</div>';
+ else if(k.col===5)x='<div class="ex">'+esc(k.foundStatus)+(k.foundDate?", "+fmt(k.foundDate):"")+'</div>';
+ else if(k.col===6)x='<div class="ex'+(k.delType==="Soft"?" soft":"")+'">Delivery '+(k.delDate?fmt(k.delDate):"TBD")+' <b>'+esc(k.delType)+'</b></div>';
+ else if(k.col===1&&k.depAmt)x='<div class="ex'+(k.depExp&&daysTo(k.depExp)<0?" soft":"")+'">Deposit '+money(k.depAmt)+' by '+fmt(k.depExp)+'</div>';
+ else if(k.col===1)x='';
+ return '<div class="k'+(stalled(k)?" stalled":"")+'" draggable="true" tabindex="0" data-id="'+k.id+'" style="--rep:'+REPCOL[k.rep]+'">'+
+  '<div class="top"><span class="cust">'+esc(k.cust)+'</span><span class="job">'+esc(k.job)+'</span></div>'+
+  '<div class="meta">'+esc(k.model)+' &middot; <span class="val">'+mshort(k.val)+'</span></div>'+x+
+  '<div class="next">Next: '+esc(k.next)+'</div>'+
+  '<div class="foot"><span><span class="rep">'+esc(k.rep)+'</span>'+(stalled(k)?'<span class="flag">Stalled</span>':'')+'</span>'+
+  '<span class="days">'+k.days+' day'+(k.days===1?"":"s")+'</span><button class="mv" data-mv="'+k.id+'">Move</button></div></div>';
+}
+function render(){
+ var d=new Date();
+ document.getElementById("today").textContent=d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})+" (example data)";
+ var v=visible(),n=nudges(),tot=v.reduce(function(a,k){return a+k.val;},0);
+ document.getElementById("stats").innerHTML=
+  '<div class="stat"><div class="n">'+v.length+'</div><div class="l">Open builds</div></div>'+
+  '<div class="stat"><div class="n">'+mshort(tot)+'</div><div class="l">In the pipeline</div></div>'+
+  '<div class="stat alert"><div class="n">'+v.filter(stalled).length+'</div><div class="l">Stalled</div></div>'+
+  '<div class="stat alert"><div class="n">'+n.length+'</div><div class="l">Need a nudge today</div></div>';
+ var ng=document.getElementById("nudge");
+ ng.innerHTML='<h2>Needs a nudge today <span class="ct">'+n.length+'</span></h2>'+(n.length?'<div class="nlist">'+n.map(function(o){return '<button class="nitem" data-open="'+o.k.id+'"><b>'+esc(o.k.cust)+' '+esc(o.k.job)+' <small>('+esc(o.k.rep)+')</small></b><span>'+esc(o.why)+'</span></button>';}).join("")+'</div>':'<div class="nempty">Nothing needs a nudge. Nice.</div>');
+ document.getElementById("board").innerHTML=COLS.map(function(c){
+  var cs=v.filter(function(k){return k.col===c.id;}),t=cs.reduce(function(a,k){return a+k.val;},0);
+  return '<div class="col" id="col'+c.id+'" data-col="'+c.id+'"><div class="colhead" style="background:'+c.color+'"><div class="t"><span class="num">'+(c.id+1)+'</span><span>'+c.name+'</span></div>'+
+   '<div class="m"><span>'+cs.length+' build'+(cs.length===1?"":"s")+'</span><b>'+mshort(t)+'</b></div><div class="th">Stalls after '+c.th+' days</div></div>'+
+   '<div class="cards">'+(cs.length?cs.map(cardHtml).join(""):'<div class="colempty">Nothing here</div>')+'</div></div>';
+ }).join("");
+ document.getElementById("jump").innerHTML=COLS.map(function(c){var n=v.filter(function(k){return k.col===c.id;}).length;return '<a href="#col'+c.id+'" style="background:'+c.color+'">'+(c.id+1)+'. '+c.name.replace("Building Permit Number","Permit #").replace(" Status","")+' ('+n+')</a>';}).join("");
+ document.getElementById("mobtip").textContent="";
+ var seg=document.querySelectorAll("#seg button");for(var i=0;i<seg.length;i++)seg[i].classList.toggle("on",seg[i].getAttribute("data-v")===S.filter);
+}
+function find(id){for(var i=0;i<S.cards.length;i++)if(S.cards[i].id==id)return S.cards[i];}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on");},3800);}
+function moveTo(k,col){
+ if(k.col===col)return;
+ k.col=col;k.days=0;
+ if(col>=3&&!k.depRecv)k.depRecv=isoOff(0);
+ if(col>=1&&!k.depAmt)k.depAmt=15000;
+ if(col>=1&&!k.depExp&&col<3)k.depExp=isoOff(7);
+ if(col>=5&&k.foundStatus==="Not scheduled"){k.foundStatus="Excavation scheduled";k.foundDate=isoOff(10);}
+ if(col>=6){k.foundStatus="Inspected and backfilled";if(!k.delDate){k.delDate=isoOff(21);k.delType="Soft";}}
+ save();render();
+ if(openId===k.id)openPanel(k.id);
+ toast(k.cust+" "+k.job+" moved to "+COLS[col].name);
+}
+/* drag and drop */
+var dragId=null;
+document.addEventListener("dragstart",function(e){var el=e.target.closest&&e.target.closest(".k");if(!el)return;dragId=+el.getAttribute("data-id");el.classList.add("dragging");try{e.dataTransfer.setData("text/plain",String(dragId));e.dataTransfer.effectAllowed="move";}catch(x){}});
+document.addEventListener("dragend",function(){dragId=null;var a=document.querySelectorAll(".dragging,.over");for(var i=0;i<a.length;i++)a[i].classList.remove("dragging","over");});
+document.addEventListener("dragover",function(e){var c=e.target.closest&&e.target.closest(".col");if(!c||dragId==null)return;e.preventDefault();var o=document.querySelectorAll(".col.over");for(var i=0;i<o.length;i++)if(o[i]!==c)o[i].classList.remove("over");c.classList.add("over");});
+document.addEventListener("drop",function(e){var c=e.target.closest&&e.target.closest(".col");if(!c||dragId==null)return;e.preventDefault();var k=find(dragId);dragId=null;if(k)moveTo(k,+c.getAttribute("data-col"));});
+/* move sheet */
+function openSheet(id){
+ var k=find(id);
+ var sh=document.getElementById("sheet");
+ sh.innerHTML='<h4>Move '+esc(k.cust)+' '+esc(k.job)+' to...</h4>'+COLS.map(function(c){return '<button class="opt'+(c.id===k.col?" here":"")+'" data-to="'+c.id+'" data-for="'+id+'"><span class="n">'+(c.id+1)+'</span>'+c.name+(c.id===k.col?" (current)":"")+'</button>';}).join("")+'<button class="btn cancel" id="shcancel">Cancel</button>';
+ sh.classList.add("on");document.getElementById("scrim").classList.add("on");
+}
+function closeSheet(){document.getElementById("sheet").classList.remove("on");if(openId==null)document.getElementById("scrim").classList.remove("on");}
+/* detail panel */
+var openId=null;
+function chk(state,title,sub,inner){return '<div class="chk '+state+'"><div class="ico">'+(state==="done"?"&#10003;":state==="cur"?"&#9679;":"&#9675;")+'</div><div><div class="lbl">'+title+(sub?'<small>'+sub+'</small>':'')+'</div>'+inner+'</div></div>';}
+function st(k,i){return k.col>i?"done":k.col===i?"cur":"todo";}
+function tg(name,opts,val,cls){return '<span class="tg '+(cls||"")+'" data-tg="'+name+'">'+opts.map(function(o){return '<button type="button" data-val="'+o+'" class="'+(o===val?"on ":"")+(o==="Soft"?"soft":"")+'">'+o+'</button>';}).join("")+'</span>';}
+function opts(a,v){return a.map(function(o){return '<option'+(o===v?" selected":"")+'>'+o+'</option>';}).join("");}
+function openPanel(id){
+ var k=find(id);if(!k)return;openId=id;
+ var calLocked=k.col>=5;
+ var p=document.getElementById("panel");
+ var h='<div class="phead"><button class="x" id="pclose" aria-label="Close">&times;</button><h3>'+esc(k.cust)+' &middot; '+esc(k.job)+'</h3><div class="s">'+esc(k.model)+' &middot; '+money(k.val)+' &middot; '+esc(k.rep)+(stalled(k)?'<span class="flag">Stalled</span>':'')+'</div>'+
+  '<div class="s">Now in <b>'+COLS[k.col].name+'</b>, '+k.days+' days</div></div><div class="pbody" data-id="'+k.id+'">';
+ h+='<div class="psec"><h4>Move this build</h4><div class="fld" style="padding:8px 12px 12px"><select id="pmove">'+COLS.map(function(c){return '<option value="'+c.id+'"'+(c.id===k.col?" selected":"")+'>'+(c.id+1)+'. '+c.name+'</option>';}).join("")+'</select></div></div>';
+ h+='<div class="psec"><h4>Checkpoints</h4>';
+ h+=chk(st(k,0),"1. Strong Lead","","<div class='tip'>Marked strong by "+esc(k.rep)+".</div>");
+ h+=chk(st(k,1),"2. Deposit Expected","",'<div class="fld"><label>Amount</label><input type="number" step="500" data-f="depAmt" value="'+(k.depAmt||"")+'" placeholder="15000"></div><div class="fld"><label>Expected</label><input type="date" data-f="depExp" value="'+esc(k.depExp)+'"></div>');
+ h+=chk(st(k,2),"3. Plans","who draws them",'<div class="fld">'+tg("plansBy",["Architect","HH Scott","Undecided"],k.plansBy)+'</div><div class="fld"><label>Plan status</label><select data-f="planStatus">'+opts(PLANST,k.planStatus)+'</select></div>');
+ h+=chk(st(k,3),"4. Deposit Received","",'<div class="fld"><label>Received</label><input type="date" data-f="depRecv" value="'+esc(k.depRecv)+'"></div>');
+ h+=chk(st(k,4),"5. Building Permit Number","",'<div class="fld"><label>Permit #</label><input type="text" data-f="permit" value="'+esc(k.permit)+'" placeholder="Not issued yet"></div>');
+ h+=chk(st(k,5),"6. Foundation Status",calLocked?"from calendar":"",'<div class="fld"><label>Status</label><select data-f="foundStatus"'+(calLocked?" disabled":"")+'>'+opts(FOUNDST,k.foundStatus)+'</select></div><div class="fld"><label>Date</label><input type="date" data-f="foundDate" value="'+esc(k.foundDate)+'"'+(calLocked?" disabled":"")+'></div>');
+ h+=chk(st(k,6),"7. Delivery Status",calLocked?"date from calendar":"",'<div class="fld"><label>Date</label><input type="date" data-f="delDate" value="'+esc(k.delDate)+'"'+(calLocked?" disabled":"")+'></div><div class="fld"><label>Date is</label>'+tg("delType",["Soft","Firm"],k.delType,"sf")+'</div>');
+ h+='</div>';
+ if(calLocked)h+='<div class="calnote"><b>Dates are not typed here.</b> Foundation dates come from the HH Production Calendar and delivery dates from the HH Delivery Calendar, so sales never retypes them. If a date moves in the calendar, this card updates on its own. Only Soft or Firm is set here.</div>';
+ else h+='<div class="calnote off">Once this build reaches Foundation Status, its dates come from the HH Production and HH Delivery Google Calendars and are locked here.</div>';
+ h+='<div class="psec"><h4>Ties to the Production Hub</h4><div style="padding:9px 12px;font-size:13.5px">This job number links the sales card to its calendar events. In the Hub it shows under <b>'+esc(k.job)+'</b> in By Job.</div><div class="calact"><button class="btn" id="opencal">Open in Calendar</button><a class="btn" style="text-decoration:none" href="https://lifetimeemployees.com/app/hh-hub-mockup/#byjob">See Production Hub</a></div></div>';
+ h+='<div class="psec"><h4>Notes</h4><textarea data-f="notes" placeholder="Notes for '+esc(k.cust)+'">'+esc(k.notes)+'</textarea></div>';
+ h+='<div class="tip" style="padding:0 2px">Next step: '+esc(k.next)+'</div></div>';
+ p.innerHTML=h;p.classList.add("on");document.getElementById("scrim").classList.add("on");
+}
+function closePanel(){openId=null;document.getElementById("panel").classList.remove("on");document.getElementById("scrim").classList.remove("on");}
+document.addEventListener("click",function(e){
+ var t=e.target;
+ var mv=t.closest("[data-mv]");if(mv){e.stopPropagation();openSheet(+mv.getAttribute("data-mv"));return;}
+ var to=t.closest("[data-to]");if(to){var k=find(+to.getAttribute("data-for"));closeSheet();moveTo(k,+to.getAttribute("data-to"));return;}
+ if(t.id==="shcancel"){closeSheet();return;}
+ if(t.id==="pclose"){closePanel();return;}
+ if(t.id==="scrim"){closeSheet();closePanel();return;}
+ if(t.id==="reset"){if(confirm("Reset the board back to the example data?")){try{localStorage.removeItem(KEY);}catch(x){}S={cards:seed(),filter:"all"};save();closePanel();render();toast("Example data restored");}return;}
+ var op=t.closest("[data-open]");if(op){openPanel(+op.getAttribute("data-open"));return;}
+ var kc=t.closest(".k");if(kc){openPanel(+kc.getAttribute("data-id"));return;}
+ var sg=t.closest("#seg button");if(sg){S.filter=sg.getAttribute("data-v");save();render();return;}
+ var tgb=t.closest(".tg button");if(tgb&&openId!=null){var k2=find(openId);k2[tgb.parentNode.getAttribute("data-tg")]=tgb.getAttribute("data-val");save();render();openPanel(openId);return;}
+ if(t.id==="opencal"){var k3=find(openId);toast("Placeholder: this would open the HH Production and HH Delivery calendars for "+k3.job+" ("+k3.cust+") in Google Calendar.");return;}
+});
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape"){closeSheet();closePanel();}
+ if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("k")){e.preventDefault();openPanel(+e.target.getAttribute("data-id"));}
+});
+document.addEventListener("change",function(e){
+ var t=e.target;
+ if(t.id==="pmove"){moveTo(find(openId),+t.value);return;}
+ var f=t.getAttribute&&t.getAttribute("data-f");if(!f||openId==null)return;
+ var k=find(openId);k[f]=(f==="depAmt")?(+t.value||0):t.value;save();render();
+ if(f==="planStatus"||f==="foundStatus"||f==="depAmt"||f==="depExp"||f==="depRecv"||f==="permit"||f==="delDate"||f==="foundDate"){}
+});
+document.addEventListener("input",function(e){var t=e.target;if(t.getAttribute&&t.getAttribute("data-f")==="notes"&&openId!=null){find(openId).notes=t.value;save();}});
+render();
+})();
+</script>
+</body>
+</html>
